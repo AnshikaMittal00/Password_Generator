@@ -1,9 +1,16 @@
-export function generatePassword(length,uppercase,lowercase,numbers,symbols){
-const Lowercase="abcdefghijklmnopqrstuvwxyz";
-const Uppercase="ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-const Numbers="0123456789";
-const Symbols="!@#$%&._"
-let char;
+export function generatePassword({length,uppercase,lowercase,numbers,symbols,excludeSimilar}){
+let Lowercase="abcdefghijklmnopqrstuvwxyz";
+let Uppercase="ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+let Numbers="0123456789";
+let Symbols="!@#$%&._"
+if(excludeSimilar){
+    Lowercase=Lowercase.replace(/[lo]/g,"");
+    Uppercase = Uppercase.replace(/[OI]/g,"");
+
+    Numbers = Numbers.replace(/[01]/g,"");
+}
+
+let char="";
 const selectedSets=[];
 if(uppercase){
     char+=Uppercase;

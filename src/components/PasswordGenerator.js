@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { generatePassword } from './Generate';
+import { calculateStrength } from '../utils/PasswordStrength';
 const PasswordGenerator = () => {
     const [password,setPassword]=useState("");
     const [length,setLength]=useState(12);
@@ -8,18 +9,22 @@ const PasswordGenerator = () => {
     const[symbols,setSymbols]=useState(true);
     const[numbers,setNumbers]=useState(true);
     const[copied,setCopied]=useState(false);
+    const[excludeSimilar,setExcludeSimilar]=useState(false);
     const passwordRef=useRef(null);
+    const strength=calculateStrength(password);
+
     const handlePassword=useCallback(()=>{
-         const newPassword=generatePassword(
+         const newPassword=generatePassword({
         length,
         uppercase,
         lowercase,
         numbers,
-        symbols
+        symbols,
+        excludeSimilar
 
-    );
+    });
     return newPassword;
-    },[  length,uppercase,lowercase, numbers,symbols])
+    },[  length,uppercase,lowercase, numbers,symbols,excludeSimilar])
     const copyPassword=async()=>{
         try{
       await navigator.clipboard.writeText(password);
@@ -65,6 +70,20 @@ const PasswordGenerator = () => {
     </p>)
   }
 </div>
+ <div className='mt-4'>
+        <div className='flex justify-between mb-1'>
+            <span>Password Strength</span>
+            <span>{strength.label}</span>
+             <span>{strength.score}</span>
+        </div>
+        <div className='w-full h-3 bg-gray-300 rounded-full'>
+            <div className={`${strength.color} h-3 rounded-full transition-all duration-300`}
+            style={{width:`${(strength.score/6)*100}%`}}
+            />
+
+            
+        </div>
+    </div>
 
 <div className="mt-6">
 
@@ -88,6 +107,7 @@ const PasswordGenerator = () => {
             className="w-full cursor-pointer"
         />
     </div>
+   
 
     <div className="space-y-3">
 
@@ -125,6 +145,14 @@ const PasswordGenerator = () => {
                 onChange={()=>setSymbols(prev=>!prev)}
             />
             <span>Symbols</span>
+        </label>
+         <label className="flex items-center gap-3 cursor-pointer">
+            <input
+                type="checkbox"
+                checked={excludeSimilar}
+                onChange={()=>setExcludeSimilar(prev=>!prev)}
+            />
+            <span>Exclude Similar</span>
         </label>
 
     </div>
